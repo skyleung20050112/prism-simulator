@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prisms: Nets and Tanks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a lesson tool the tutor drives on a tablet, the student watches
+   IDEA a squared-paper workbench: the solid sits on graph paper, the working is written beside it like the notes
+   PICTURE the live 3D prism that unfolds into its net, and the glass tank whose water rises as solids drop in
+   COLOUR graph-paper white with a cyan grid, navy ink, water blue, orange for bases and the key number
+   TYPE Lexend for titles and results, Atkinson Hyperlegible for text
+   LAYOUT laptop: picture left 60%, controls and working right; phone: title, picture, controls, working */
+:root{color-scheme:light dark;--bg:light-dark(#fbfdff,#0c1622);--paper:light-dark(#ffffff,#0f1d2c);--grid:light-dark(#d9ecf6,#16304a);--ink:light-dark(#13293d,#e6f0f8);--soft:light-dark(#4c6378,#9fb4c6);--line:light-dark(#c7d8e4,#28425c);--blue:light-dark(#1f78b4,#5fb3ee);--water:light-dark(#3aa0e0,#3d9bd6);--orange:light-dark(#e8771a,#ffa24d);--chip:light-dark(#eef6fb,#162a3e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Lexend,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{padding:22px max(4vw,16px) 0;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between;max-width:1320px;margin:auto}
+.top h1{font-size:clamp(28px,4vw,42px);margin:0}
+.top h1 span{display:block;font-size:.55em;color:var(--soft);font-weight:500;margin-top:6px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{font:600 16px "Atkinson Hyperlegible",sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+</style>
+<header class="top">
+  <h1>Prisms: nets and water tanks<span>柱體：摺紙圖樣與水缸 · Chapter 6 Mensuration (I)</span></h1>
+  <nav class="tabs" role="tablist">
+    <button id="tab-net" role="tab" aria-selected="true">Unfold a prism 摺紙圖樣</button>
+    <button id="tab-tank" role="tab" aria-selected="false">Water tank 水缸</button>
+  </nav>
+</header>
+
+<style>
+.tool{max-width:1320px;margin:auto;padding:16px max(4vw,16px) 36px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px}
+.tool[hidden]{display:none}
+.stage{position:relative;min-height:460px;border-radius:14px;border:1.5px solid var(--line);background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;overflow:hidden;touch-action:none;cursor:grab}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--soft);background:var(--paper);padding:2px 8px;border-radius:8px}
+.side{display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px}
+.panel h2{font-size:18px;margin:0 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select,.btn{font:600 16px "Atkinson Hyperlegible",sans-serif;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);padding:0 12px}
+.btn{cursor:pointer}
+.btn:active{transform:translateY(1px)}
+.btn.main{background:var(--orange);border-color:var(--orange);color:#1b1208}
+.sl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.2em;gap:10px;align-items:center;margin:6px 0}
+.sl label{font-size:15px}
+.sl output{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;font-weight:700}
+input[type=range]{width:100%;height:44px;accent-color:var(--orange);background:transparent}
+.work{font-size:16px;line-height:1.7}
+.work div{white-space:normal}
+.work b{white-space:nowrap}
+.big{font-size:clamp(26px,3vw,34px);color:var(--orange);font-weight:700;margin:4px 0 2px}
+.note{font-size:14px;color:var(--soft);margin:8px 0 0}
+.bad{color:#d1342f;font-weight:700}
+@media(max-width:860px){.tool{grid-template-columns:minmax(0,1fr)}.stage{min-height:min(78vw,440px)}}
+</style>
+
+<main>
+<section class="tool" id="net">
+  <div class="stage" id="netStage"><canvas id="netCv" aria-label="3D prism that unfolds into its net"></canvas><div class="hint">Drag to turn · pinch or scroll to zoom</div></div>
+  <div class="side">
+    <div class="panel">
+      <h2>Choose a right prism</h2>
+      <div class="row"><select id="shape" aria-label="Prism"></select></div>
+      <div class="sl"><label for="hgt">Height</label><input id="hgt" type="range" min="2" max="16" step="1"><output id="hgtV"></output></div>
+      <div class="sl"><label for="fold">Folded ↔ net</label><input id="fold" type="range" min="0" max="1" step="0.01" value="0.35"><output id="foldV"></output></div>
+      <div class="row"><button class="btn main" id="play">Unfold ▶</button><button class="btn" id="fold0">Fold up</button><button class="btn" id="resetV">Reset view</button></div>
+    </div>
+    <div class="panel work" id="netWork" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="tool" id="tank" hidden>
+  <div class="stage" id="tankStage"><canvas id="tankCv" aria-label="Glass tank with water and solids"></canvas><div class="hint">Drag to turn · pinch or scroll to zoom</div></div>
+  <div class="side">
+    <div class="panel">
+      <h2>Tank 水缸 (cm)</h2>
+      <div class="sl"><label for="tL">Length</label><input id="tL" type="range" min="10" max="80" step="1"><output id="tLV"></output></div>
+      <div class="sl"><label for="tW">Width</label><input id="tW" type="range" min="10" max="60" step="1"><output id="tWV"></output></div>
+      <div class="sl"><label for="tH">Height</label><input id="tH" type="range" min="5" max="60" step="1"><output id="tHV"></output></div>
+      <div class="sl"><label for="tD">Water depth</label><input id="tD" type="range" min="0" max="60" step="0.5"><output id="tDV"></output></div>
+      <div class="row"><select id="preset" aria-label="Example"><option value="">Load an example…</option></select></div>
+    </div>
+    <div class="panel">
+      <h2>Put solids in 放入立體</h2>
+      <div class="row"><select id="obj" aria-label="Solid"></select><button class="btn main" id="add1">+1</button><button class="btn" id="add5">+5</button><button class="btn" id="undo">Undo</button><button class="btn" id="clr">Empty</button></div>
+      <p class="note" id="objNote"></p>
+    </div>
+    <div class="panel work" id="tankWork" aria-live="polite"></div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const fmt = (x) => { const r = Math.round(x * 100) / 100; return (Math.abs(r) >= 10000 ? r.toLocaleString("en-GB").replace(/,/g, " ") : String(r)); };
+const probe = document.createElement("i"); probe.style.display = "none"; document.body.appendChild(probe);
+const css = (n) => { probe.style.color = "var(" + n + ")"; return getComputedStyle(probe).color; };
+
+// ---------- tiny 3D viewer: orthographic, drag to turn, painter's order ----------
+function Viewer(stage, cv, draw) {
+  const v = { yaw: -0.6, pitch: 0.42, zoom: 1, stage, cv, draw };
+  v.reset = (y = -0.6, p = 0.42) => { v.yaw = y; v.pitch = p; v.zoom = 1; v.render(); };
+  v.proj = (P) => {
+    const cy = Math.cos(v.yaw), sy = Math.sin(v.yaw), cp = Math.cos(v.pitch), sp = Math.sin(v.pitch);
+    const x1 = P[0] * cy - P[2] * sy, z1 = P[0] * sy + P[2] * cy;
+    const y2 = P[1] * cp - z1 * sp, z2 = P[1] * sp + z1 * cp;
+    return [x1, y2, z2];
+  };
+  v.render = () => {
+    const r = stage.getBoundingClientRect(), d = devicePixelRatio || 1;
+    cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
+    const g = cv.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, r.width, r.height);
+    draw(g, r.width, r.height);
+  };
+  let drag = null; const pts = new Map();
+  stage.addEventListener("pointerdown", (e) => { stage.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); drag = [e.clientX, e.clientY, v.yaw, v.pitch]; stage.style.cursor = "grabbing"; });
+  stage.addEventListener("pointermove", (e) => {
+    if (!pts.has(e.pointerId)) return;
+    const prev = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; const dNew = Math.hypot(a[0] - b[0], a[1] - b[1]); const o = [...pts.entries()].find(([k]) => k !== e.pointerId)[1]; const dOld = Math.hypot(prev[0] - o[0], prev[1] - o[1]); if (dOld > 0) v.zoom = Math.min(3, Math.max(0.4, v.zoom * dNew / dOld)); v.render(); return; }
+    if (!drag) return;
+    v.yaw = drag[2] + (e.clientX - drag[0]) * 0.01;
+    v.pitch = Math.max(-1.45, Math.min(1.45, drag[3] + (e.clientY - drag[1]) * 0.01));
+    v.render();
+  });
+  const up = (e) => { pts.delete(e.pointerId); if (!pts.size) { drag = null; stage.style.cursor = "grab"; } };
+  stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
+  stage.addEventListener("wheel", (e) => { e.preventDefault(); v.zoom = Math.min(3, Math.max(0.4, v.zoom * (e.deltaY < 0 ? 1.1 : 0.9))); v.render(); }, { passive: false });
+  const ro = new ResizeObserver(() => v.render()); ro.observe(stage);
+  return v;
+}
+// draw a list of faces {pts:[[x,y,z]...], fill, alpha, stroke, dash, label}
+function paint(g, v, faces, W, H, scale, centre) {
+  const k = scale * v.zoom;
+  const P = (p) => { const q = v.proj([p[0] - centre[0], p[1] - centre[1], p[2] - centre[2]]); return [W / 2 + q[0] * k, H / 2 - q[1] * k, q[2]]; };
+  const list = faces.map((f) => { const q = f.pts.map(P); return { f, q, z: q.reduce((s, a) => s + a[2], 0) / q.length }; });
+  list.sort((a, b) => b.z - a.z);
+  for (const { f, q } of list) {
+    g.beginPath(); q.forEach((a, i) => (i ? g.lineTo(a[0], a[1]) : g.moveTo(a[0], a[1]))); g.closePath();
+    if (f.fill) { g.globalAlpha = f.alpha ?? 1; g.fillStyle = f.fill; g.fill(); g.globalAlpha = 1; }
+    if (f.stroke) { g.setLineDash(f.dash ? [5, 4] : []); g.lineWidth = f.lw || 1.6; g.strokeStyle = f.stroke; g.stroke(); g.setLineDash([]); }
+  }
+  g.font = "600 14px 'Atkinson Hyperlegible', sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  for (const { f, q } of list) if (f.label) {
+    const cx = q.reduce((s, a) => s + a[0], 0) / q.length, cy = q.reduce((s, a) => s + a[1], 0) / q.length;
+    g.lineWidth = 4; g.strokeStyle = css("--paper"); g.strokeText(f.label, cx, cy); g.fillStyle = css("--ink"); g.fillText(f.label, cx, cy);
+  }
+}
+function shade(c, t) { let [r, gg, b] = (c.match(/[\d.]+/g) || [0, 0, 0]).map(Number); const m = t < 0 ? 0 : 255, a = Math.abs(t); r = Math.round(r + (m - r) * a); gg = Math.round(gg + (m - gg) * a); b = Math.round(b + (m - b) * a); return "rgb(" + r + "," + gg + "," + b + ")"; }
+
+// ---------- NETS ----------
+const SHAPES = [
+  { name: "Cuboid 長方體 6 × 4 cm base", base: [[0, 0], [6, 0], [6, 4], [0, 4]], h: 5 },
+  { name: "Triangular prism 三角柱 (3, 4, 5 cm)", base: [[0, 0], [4, 0], [0, 3]], h: 8 },
+  { name: "Trapezium prism 梯形柱 (6, 14 cm; slant 5 cm)", base: [[0, 0], [14, 0], [10, 3], [4, 3]], h: 12 },
+  { name: "L-shaped prism L形柱", base: [[0, 0], [6, 0], [6, 2], [2, 2], [2, 5], [0, 5]], h: 10 },
+  { name: "Regular hexagonal prism 正六角柱 (side 3 cm)", base: [0, 1, 2, 3, 4, 5].map((k) => [3 + 3 * Math.cos(k * Math.PI / 3), 3 * Math.sin(k * Math.PI / 3) + 2.6]), h: 6 },
+  { name: "Cube 正方體 (side 4 cm)", base: [[0, 0], [4, 0], [4, 4], [0, 4]], h: 4 },
+];
+const S = { i: 1, h: 8, t: 0.35 };
+SHAPES.forEach((s, i) => $("shape").insertAdjacentHTML("beforeend", `<option value="${i}">${s.name}</option>`));
+const area = (b) => Math.abs(b.reduce((s, p, i) => { const q = b[(i + 1) % b.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+const sides = (b) => b.map((p, i) => { const q = b[(i + 1) % b.length]; return Math.hypot(q[0] - p[0], q[1] - p[1]); });
+const nice = (x) => { const r = Math.round(x * 100) / 100; return Math.abs(r - Math.round(r)) < 1e-9 ? String(Math.round(r)) : r.toFixed(2).replace(/0$/, ""); };
+function rotAxis(p, o, u, a) { const v = [p[0] - o[0], p[1] - o[1], p[2] - o[2]], c = Math.cos(a), s = Math.sin(a), d = u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+  const cr = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+  return [0, 1, 2].map((k) => o[k] + v[k] * c + cr[k] * s + u[k] * d * (1 - c)); }
+function netFaces(shape, h, t) {
+  // base polygon (x, z) on the floor; height along y. Make it counter-clockwise seen from above.
+  let b = shape.base.map((p) => [p[0], p[1]]);
+  const sgnA = b.reduce((s, p, i) => { const q = b[(i + 1) % b.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0);
+  if (sgnA < 0) b = b.reverse();
+  const n = b.length, L = sides(b);
+  const dir = (i) => { const p = b[i], q = b[(i + 1) % n]; const l = Math.hypot(q[0] - p[0], q[1] - p[1]); return [(q[0] - p[0]) / l, (q[1] - p[1]) / l]; };
+  const ext = (i) => { const a = dir((i - 1 + n) % n), c = dir(i); return Math.atan2(a[0] * c[1] - a[1] * c[0], a[0] * c[0] + a[1] * c[1]); };
+  const sv = [b[0]]; let d = dir(0);
+  for (let k = 0; k < n; k++) { const p = sv[k]; sv.push([p[0] + L[k] * d[0], p[1] + L[k] * d[1]]); if (k + 1 < n) { const a = ext(k + 1) * (1 - t); d = [d[0] * Math.cos(a) - d[1] * Math.sin(a), d[0] * Math.sin(a) + d[1] * Math.cos(a)]; } }
+  const blue = css("--blue"), org = css("--orange"), ink = css("--ink");
+  const faces = [];
+  for (let k = 0; k < n; k++) { const p = sv[k], q = sv[k + 1];
+    faces.push({ pts: [[p[0], 0, p[1]], [q[0], 0, q[1]], [q[0], h, q[1]], [p[0], h, p[1]]], fill: shade(blue, 0.35 + 0.18 * (k % 2)), alpha: 0.92, stroke: ink, label: nice(L[k]) + " cm" }); }
+  const d0 = dir(0), u = [d0[0], 0, d0[1]];
+  const cen = b.reduce((s, p) => [s[0] + p[0] / n, s[1] + p[1] / n], [0, 0]);
+  for (const [y, want] of [[0, -1], [h, 1]]) {
+    const o = [b[0][0], y, b[0][1]];
+    let sg = 1; const test = rotAxis([cen[0], y, cen[1]], o, u, Math.PI / 2); if (Math.sign(test[1] - y) !== want) sg = -1;
+    faces.push({ pts: b.map((p) => rotAxis([p[0], y, p[1]], o, u, sg * t * Math.PI / 2)), fill: shade(org, 0.45), alpha: 0.95, stroke: ink, label: y ? "base" : "base" });
+  }
+  return { faces, sv, L, b };
+}
+const netV = Viewer($("netStage"), $("netCv"), (g, W, H) => {
+  const s = SHAPES[S.i], { faces, sv, b } = netFaces(s, S.h, S.t);
+  const all = faces.flatMap((f) => f.pts), mn = [0, 1, 2].map((k) => Math.min(...all.map((p) => p[k]))), mx = [0, 1, 2].map((k) => Math.max(...all.map((p) => p[k])));
+  // keep the scale steady while unfolding: size from the fully unfolded strip
+  const per = sides(b).reduce((a, c) => a + c, 0), ext = Math.max(...b.map((p) => Math.hypot(p[0] - b[0][0], p[1] - b[0][1]))), span = Math.max(per, S.h + 2 * ext) * 1.12;
+  const scale = Math.min(W, H) / span * 0.95;
+  const centre = [(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2];
+  paint(g, netV, faces, W, H, scale, centre);
+});
+function netWork() {
+  const s = SHAPES[S.i], A = area(s.base), L = sides(s.base), per = L.reduce((a, c) => a + c, 0), h = S.h, lat = per * h;
+  const sideList = L.map(nice).join(" + ");
+  $("netWork").innerHTML = `
+    <div>Base area = <b>${nice(A)} cm²</b></div>
+    <div>Perimeter of base = ${sideList} = <b>${nice(per)} cm</b></div>
+    <div>Total area of lateral faces = perimeter × height = ${nice(per)} × ${h} = <b>${nice(lat)} cm²</b></div>
+    <div>Total surface area = base area × 2 + lateral faces</div>
+    <div>= ${nice(A)} × 2 + ${nice(lat)}</div>
+    <div class="big">${nice(2 * A + lat)} cm²</div>
+    <div>Volume = base area × height = ${nice(A)} × ${h} = <b>${nice(A * h)} cm³</b></div>
+    <p class="note">Unfold fully: the lateral faces make one long rectangle, ${nice(per)} cm wide and ${h} cm tall.${S.i === 4 ? " Hexagon area is rounded to 2 decimal places." : ""}</p>`;
+}
+function setNet() { $("hgt").value = S.h; $("hgtV").textContent = S.h + " cm"; $("fold").value = S.t; $("foldV").textContent = Math.round(S.t * 100) + "%"; netWork(); netV.render(); }
+$("shape").addEventListener("change", (e) => { S.i = +e.target.value; S.h = SHAPES[S.i].h; setNet(); });
+$("hgt").addEventListener("input", (e) => { S.h = +e.target.value; setNet(); });
+$("fold").addEventListener("input", (e) => { S.t = +e.target.value; stop(); setNet(); });
+let anim = null; const stop = () => { if (anim) cancelAnimationFrame(anim); anim = null; };
+function animate(to) { stop(); const from = S.t, t0 = performance.now(), dur = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 1800;
+  const step = (now) => { const k = Math.min(1, (now - t0) / dur), e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; S.t = from + (to - from) * e; setNet(); if (k < 1) anim = requestAnimationFrame(step); else anim = null; }; anim = requestAnimationFrame(step); }
+$("play").addEventListener("click", () => animate(1));
+$("fold0").addEventListener("click", () => animate(0));
+$("resetV").addEventListener("click", () => netV.reset());
+$("shape").value = S.i;
+
+// ---------- TANK ----------
+const OBJ = [
+  { name: "Metal cube 6 × 6 × 6", a: 6, b: 6, h: 6 },
+  { name: "Brick 10 × 6 × 5", a: 10, b: 6, h: 5 },
+  { name: "Metal block 10 × 8 × 15", a: 10, b: 8, h: 15 },
+  { name: "Stone block 15 × 10 × 10", a: 15, b: 10, h: 10 },
+  { name: "Tall rod 10 × 10 × 25 (upright)", a: 10, b: 10, h: 25 },
+  { name: "Small cube 2 × 2 × 2", a: 2, b: 2, h: 2 },
+];
+OBJ.forEach((o, i) => $("obj").insertAdjacentHTML("beforeend", `<option value="${i}">${o.name} cm</option>`));
+const PRESETS = [
+  { name: "Notes WE10: 25 bricks, will it overflow?", L: 50, W: 40, H: 30, D: 24, add: [[1, 25]] },
+  { name: "Notes WE11: a stone in a 30 × 20 tank", L: 30, W: 20, H: 20, D: 10, add: [[3, 1]] },
+  { name: "Overflow: 60 cubes in a 50 × 30 × 40 tank", L: 50, W: 30, H: 40, D: 32, add: [[0, 60]] },
+  { name: "A tall rod that sticks out of the water", L: 30, W: 20, H: 20, D: 8, add: [[4, 1]] },
+];
+PRESETS.forEach((p, i) => $("preset").insertAdjacentHTML("beforeend", `<option value="${i}">${p.name}</option>`));
+const T = { L: 30, W: 20, H: 20, D: 10, items: [] };
+function place(items) {
+  // pack solids on the floor in rows; start a new layer on top when the floor is full
+  const out = []; let x = 0.5, z = 0.5, rowD = 0, y = 0, layerH = 0, full = false;
+  for (const o of items) {
+    if (x + o.a > T.L - 0.5) { x = 0.5; z += rowD + 0.5; rowD = 0; }
+    if (z + o.b > T.W - 0.5) { x = 0.5; z = 0.5; rowD = 0; y += layerH; layerH = 0; }
+    if (o.a > T.L - 1 || o.b > T.W - 1) { full = true; break; }
+    out.push({ ...o, x, y, z }); x += o.a + 0.5; rowD = Math.max(rowD, o.b); layerH = Math.max(layerH, o.h);
+  }
+  return { out, full };
+}
+function solve(placed) {
+  const base = T.L * T.W, Vw = base * T.D;
+  const under = (d) => placed.reduce((s, o) => s + o.a * o.b * Math.max(0, Math.min(o.h, d - o.y)), 0);
+  let lo = 0, hi = Math.max(T.H, ...placed.map((o) => o.y + o.h), T.D) * 4 + 10;
+  for (let k = 0; k < 80; k++) { const m = (lo + hi) / 2; if (base * m - under(m) < Vw) lo = m; else hi = m; }
+  return { d: lo, Vw, base, under };
+}
+const tankV = Viewer($("tankStage"), $("tankCv"), (g, W, H) => {
+  const { out } = place(T.items), r = solve(out), d = Math.min(r.d, T.H);
+  const ink = css("--ink"), water = css("--water"), org = css("--orange");
+  const box = (x, y, z, a, h, b) => { const P = [[x, y, z], [x + a, y, z], [x + a, y, z + b], [x, y, z + b], [x, y + h, z], [x + a, y + h, z], [x + a, y + h, z + b], [x, y + h, z + b]];
+    return [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]].map((f) => f.map((i) => P[i])); };
+  const faces = [];
+  if (d > 0.01) box(0, 0, 0, T.L, d, T.W).forEach((f, i) => faces.push({ pts: f, fill: i === 1 ? shade(water, 0.25) : water, alpha: i === 1 ? 0.55 : 0.32 }));
+  out.forEach((o, j) => box(o.x, o.y, o.z, o.a, o.h, o.b).forEach((f, i) => faces.push({ pts: f, fill: shade(org, [0.1, 0.35, -0.05, 0.15, 0.05, 0.2][i]), alpha: 1, stroke: shade(org, -0.4), lw: 1 })));
+  box(0, 0, 0, T.L, T.H, T.W).forEach((f, i) => { if (i !== 1) faces.push({ pts: f, fill: "#9fc7dd", alpha: 0.08, stroke: ink, lw: 1.4 }); });
+  const top = Math.max(T.H, ...out.map((o) => o.y + o.h)), span = Math.max(T.L + T.W * 0.6, top * 1.5, 20), scale = Math.min(W, H) / span * 0.95;
+  paint(g, tankV, faces, W, H, scale, [T.L / 2, top / 2, T.W / 2]);
+});
+function tankWork() {
+  const { out, full } = place(T.items), r = solve(out), objV = out.reduce((s, o) => s + o.a * o.b * o.h, 0);
+  const allIn = out.every((o) => o.y + o.h <= r.d + 1e-9), empty = T.L * T.W * (T.H - T.D);
+  $("objNote").textContent = full ? "No room on the floor for that solid in this tank." : `${out.length} solid${out.length === 1 ? "" : "s"} in the tank. Total volume ${fmt(objV)} cm³.`;
+  let html = `<div>Base area of tank = ${T.L} × ${T.W} = <b>${fmt(r.base)} cm²</b></div><div>Volume of water = ${T.L} × ${T.W} × ${T.D} = <b>${fmt(r.Vw)} cm³</b></div>`;
+  if (!out.length) { html += `<div class="big">Depth ${fmt(T.D)} cm</div><p class="note">Add a solid to see the water rise.</p>`; $("tankWork").innerHTML = html; return; }
+  html += `<div>Empty space = ${T.L} × ${T.W} × (${T.H} − ${T.D}) = <b>${fmt(empty)} cm³</b></div><div>Volume of solids = <b>${fmt(objV)} cm³</b></div>`;
+  if (r.d > T.H + 1e-9) {
+    const spill = r.d * r.base - r.under(r.d) - (T.H * r.base - r.under(T.H));
+    html += `<div>${allIn ? fmt(objV) + " cm³ > " + fmt(empty) + " cm³" : "The water is pushed above the top of the tank."}</div><div class="big bad">The water overflows</div><div>About <b>${fmt(spill)} cm³</b> of water spills out.</div>`;
+  } else if (allIn) {
+    html += `<div>${fmt(objV)} cm³ ≤ ${fmt(empty)} cm³, so no water overflows.</div><div>Let <i>h</i> cm be the rise: ${T.L} × ${T.W} × <i>h</i> = ${fmt(objV)}</div><div><i>h</i> = ${fmt(objV)} ÷ ${fmt(r.base)}</div><div class="big">Rise ${fmt(r.d - T.D)} cm</div><div>New depth = ${T.D} + ${fmt(r.d - T.D)} = <b>${fmt(r.d)} cm</b></div>`;
+  } else {
+    const foot = out.filter((o) => o.y + o.h > r.d).reduce((s, o) => s + o.a * o.b, 0);
+    html += `<div>Not every solid is under water, so the rise is <b>not</b> volume ÷ base area.</div><div>The water fills the space around the solids. Let <i>d</i> cm be the new depth:</div><div>(${fmt(r.base)} − ${fmt(foot)}) × <i>d</i> + (parts under water) = ${fmt(r.Vw)}</div><div class="big">New depth ${fmt(r.d)} cm</div><div>Rise = ${fmt(r.d)} − ${T.D} = <b>${fmt(r.d - T.D)} cm</b></div>`;
+  }
+  html += `<p class="note">Answers are rounded to 2 decimal places.</p>`;
+  $("tankWork").innerHTML = html;
+}
+function setTank() {
+  for (const k of ["L", "W", "H", "D"]) { $("t" + k).value = T[k]; $("t" + k + "V").textContent = T[k] + " cm"; }
+  $("tD").max = T.H; tankWork(); tankV.render();
+}
+for (const k of ["L", "W", "H", "D"]) $("t" + k).addEventListener("input", (e) => { T[k] = +e.target.value; if (k === "H" && T.D > T.H) T.D = T.H; if (k === "D") T.D = Math.min(T.D, T.H); setTank(); });
+const addObj = (i, n) => { for (let k = 0; k < n; k++) T.items.push({ ...OBJ[i] }); const { full } = place(T.items); if (full) T.items.splice(T.items.length - n, n), setTank(), $("objNote").textContent = "No room on the floor for that solid in this tank."; else setTank(); };
+$("add1").addEventListener("click", () => addObj(+$("obj").value, 1));
+$("add5").addEventListener("click", () => addObj(+$("obj").value, 5));
+$("undo").addEventListener("click", () => { T.items.pop(); setTank(); });
+$("clr").addEventListener("click", () => { T.items = []; setTank(); });
+$("preset").addEventListener("change", (e) => { const p = PRESETS[+e.target.value]; if (!p) return; Object.assign(T, { L: p.L, W: p.W, H: p.H, D: p.D, items: [] }); p.add.forEach(([i, n]) => { for (let k = 0; k < n; k++) T.items.push({ ...OBJ[i] }); }); $("obj").value = p.add[0][0]; setTank(); e.target.value = ""; });
+
+// ---------- tabs ----------
+const show = (which) => { for (const w of ["net", "tank"]) { $(w).hidden = w !== which; $("tab-" + w).setAttribute("aria-selected", String(w === which)); } (which === "net" ? netV : tankV).render(); try { localStorage.setItem("ch6tab", which); } catch (e) {} };
+$("tab-net").addEventListener("click", () => show("net"));
+$("tab-tank").addEventListener("click", () => show("tank"));
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { netV.render(); tankV.render(); });
+new MutationObserver(() => { netV.render(); tankV.render(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+Object.assign(T, { L: 30, W: 20, H: 20, D: 10, items: [{ ...OBJ[3] }] });
+setNet(); setTank();
+let saved = null; try { saved = localStorage.getItem("ch6tab"); } catch (e) {}
+show(saved === "tank" ? "tank" : "net");
+}
+</script>
+</body>
+</html>
